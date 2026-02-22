@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3.3 Η συνάρτηση y = αx - Μαθηματικά Β' Γυμνασίου</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e67e22;
+            --success: #27ae60;
+            --error: #e74c3c;
+            --bg: #f4f7f6;
+            --sidebar-width: 260px;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            background-color: var(--bg);
+            color: var(--primary);
+            overflow: hidden;
+        }
+
+        /* Sidebar Navigation */
+        nav {
+            width: var(--sidebar-width);
+            background: var(--primary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+
+        nav header {
+            padding: 20px;
+            background: #1a252f;
+            font-weight: bold;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+
+        .nav-group {
+            padding: 10px 0;
+            border-bottom: 1px solid #3e4f5f;
+        }
+
+        .nav-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-item:hover { background: #3e4f5f; }
+        .nav-item.active { background: var(--secondary); font-weight: bold; }
+
+        /* Main Content */
+        main {
+            flex-grow: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header.top-bar {
+            background: white;
+            padding: 15px 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+
+        .content-area {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* UI Components */
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+
+        .section-title { color: var(--secondary); border-bottom: 2px solid var(--secondary); padding-bottom: 10px; margin-top: 0; }
+        
+        .template-block { margin-bottom: 20px; }
+        .template-label { font-weight: bold; color: var(--accent); display: block; margin-bottom: 5px; text-transform: uppercase; font-size: 0.85rem; }
+
+        /* Tables */
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; background: #fff; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: center; }
+        th { background: #f8f9fa; }
+        input[type="number"], input[type="text"] {
+            width: 80px; padding: 8px; border: 1px solid #ccc; border-radius: 4px; text-align: center; font-size: 1rem;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; transition: opacity 0.2s;
+        }
+        .btn-check { background: var(--success); color: white; }
+        .btn-steps { background: var(--secondary); color: white; margin-left: 10px; }
+        .btn-reset { background: var(--error); color: white; font-size: 0.8rem; }
+        .btn:hover { opacity: 0.9; }
+
+        /* Graphing */
+        #canvas-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin: 20px auto;
+            background: white;
+            border: 1px solid #eee;
+            aspect-ratio: 1 / 1;
+        }
+        canvas { width: 100%; height: 100%; display: block; }
+
+        /* Feedback */
+        .feedback { margin-top: 15px; padding: 15px; border-radius: 4px; display: none; }
+        .feedback.visible { display: block; }
+        .feedback.correct { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .feedback.wrong { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+
+        .steps-box {
+            background: #fdfdfd; border-left: 4px solid var(--secondary); padding: 15px; margin-top: 15px; display: none;
+        }
+
+        /* Interactive Elements */
+        .slider-container { margin: 20px 0; display: flex; align-items: center; gap: 15px; }
+        input[type="range"] { flex-grow: 1; }
+
+        .ratio-box {
+            display: flex; align-items: center; justify-content: center; gap: 20px; font-size: 1.2rem; font-weight: bold; background: #eee; padding: 15px; border-radius: 8px;
+        }
+
+        /* Utilities */
+        .math { font-family: "Cambria Math", "Times New Roman", serif; font-style: italic; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <header>Μαθηματικά Β' Γυμν.</header>
+        <div class="nav-group">
+            <div class="nav-item active" data-section="theory"> Θεωρία: y = αx</div>
+        </div>
+        <div class="nav-group">
+            <header style="font-size: 0.8rem; background: transparent; text-align: left; padding: 10px 20px;">ΔΡΑΣΤΗΡΙΟΤΗΤΕΣ</header>
+            <div class="nav-item" data-section="act1">1. Περίμετρος Τετραγώνου</div>
+            <div class="nav-item" data-section="act2">2. Η συνάρτηση y = 0,5x</div>
+        </div>
+        <div class="nav-group">
+            <header style="font-size: 0.8rem; background: transparent; text-align: left; padding: 10px 20px;">ΕΦΑΡΜΟΓΕΣ (σελ. 69)</header>
+            <div class="nav-item" data-section="app1">Εφαρμογή 1 (y = -0,6x)</div>
+            <div class="nav-item" data-section="app2">Εφαρμογή 2 (Διχοτόμοι)</div>
+            <div class="nav-item" data-section="app3">Εφαρμογή 3 (Εύρεση α)</div>
+            <div class="nav-item" data-section="app4">Εφαρμογή 4 (Έκπτωση)</div>
+        </div>
+        <div class="nav-group">
+            <header style="font-size: 0.8rem; background: transparent; text-align: left; padding: 10px 20px;">ΑΣΚΗΣΕΙΣ (σελ. 71)</header>
+            <div class="nav-item" data-section="ex1">Άσκηση 1 (Πίνακας)</div>
+            <div class="nav-item" data-section="ex2">Άσκηση 2 (Κλίσεις)</div>
+            <div class="nav-item" data-section="ex3">Άσκηση 3 (Συμμετρία)</div>
+            <div class="nav-item" data-section="ex4">Άσκηση 4 (Ταχύτητα)</div>
+            <div class="nav-item" data-section="ex8">Άσκηση 8 (Αύξηση 20%)</div>
+        </div>
+        <div style="margin-top: auto; padding: 20px;">
+            <button class="btn btn-reset" onclick="app.resetProgress()">Επαναφορά Προόδου</button>
+        </div>
+    </nav>
+
+    <main>
+        <header class="top-bar">
+            <h2 id="view-title">3.3 Η συνάρτηση y = αx</h2>
+            <div id="progress-indicator">Ενότητα 3.3 (Α)</div>
+        </header>
+
+        <div class="content-area" id="main-content">
+            </div>
+    </main>
+
+    <script>
+        /** * GRAPH ENGINE 
+         * Reusable Cartesian Plane using Canvas
+         */
+        class GraphEngine {
+            constructor(canvasId, options = {}) {
+                this.canvas = document.getElementById(canvasId);
+                this.ctx = this.canvas.getContext('2d');
+                this.options = Object.assign({
+                    xMin: -6, xMax: 6, yMin: -6, yMax: 6,
+                    padding: 40,
+                    gridStep: 1
+                }, options);
+                this.resize();
+            }
+
+            resize() {
+                const rect = this.canvas.parentElement.getBoundingClientRect();
+                this.canvas.width = rect.width;
+                this.canvas.height = rect.width; // Square
+                this.draw();
+            }
+
+            toPixel(x, y) {
+                const { xMin, xMax, yMin, yMax, padding } = this.options;
+                const w = this.canvas.width - 2 * padding;
+                const h = this.canvas.height - 2 * padding;
+                
+                const px = padding + (x - xMin) * (w / (xMax - xMin));
+                const py = padding + (yMax - y) * (h / (yMax - yMin));
+                return { px, py };
+            }
+
+            draw() {
+                const { ctx, canvas, options } = this;
+                const { xMin, xMax, yMin, yMax, padding, gridStep } = options;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                // Grid
+                ctx.strokeStyle = '#e0e0e0';
+                ctx.lineWidth = 1;
+                for (let i = xMin; i <= xMax; i += gridStep) {
+                    const { px, py } = this.toPixel(i, 0);
+                    ctx.beginPath(); ctx.moveTo(px, padding); ctx.lineTo(px, canvas.height - padding); ctx.stroke();
+                }
+                for (let j = yMin; j <= yMax; j += gridStep) {
+                    const { px, py } = this.toPixel(0, j);
+                    ctx.beginPath(); ctx.moveTo(padding, py); ctx.lineTo(canvas.width - padding, py); ctx.stroke();
+                }
+
+                // Axes
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 2;
+                const origin = this.toPixel(0, 0);
+                
+                // X-axis
+                ctx.beginPath(); ctx.moveTo(padding, origin.py); ctx.lineTo(canvas.width - padding, origin.py); ctx.stroke();
+                // Y-axis
+                ctx.beginPath(); ctx.moveTo(origin.px, padding); ctx.lineTo(origin.px, canvas.height - padding); ctx.stroke();
+
+                // Labels
+                ctx.fillStyle = '#333';
+                ctx.font = '12px Arial';
+                ctx.fillText('x', canvas.width - padding + 5, origin.py + 5);
+                ctx.fillText('y', origin.px - 5, padding - 10);
+                ctx.fillText('O', origin.px - 15, origin.py + 15);
+
+                // Ticks
+                for (let i = xMin; i <= xMax; i += gridStep) {
+                    if (i === 0) continue;
+                    const { px, py } = this.toPixel(i, 0);
+                    ctx.beginPath(); ctx.moveTo(px, py - 5); ctx.lineTo(px, py + 5); ctx.stroke();
+                    ctx.fillText(i, px - 5, py + 20);
+                }
+                for (let j = yMin; j <= yMax; j += gridStep) {
+                    if (j === 0) continue;
+                    const { px, py } = this.toPixel(0, j);
+                    ctx.beginPath(); ctx.moveTo(px - 5, py); ctx.lineTo(px + 5, py); ctx.stroke();
+                    ctx.fillText(j, px - 25, py + 5);
+                }
+            }
+
+            plotLine(a, color = '#3498db', dashed = false) {
+                const { xMin, xMax } = this.options;
+                const start = this.toPixel(xMin, a * xMin);
+                const end = this.toPixel(xMax, a * xMax);
+
+                this.ctx.save();
+                this.ctx.strokeStyle = color;
+                this.ctx.lineWidth = 3;
+                if (dashed) this.ctx.setLineDash([5, 5]);
+                this.ctx.beginPath();
+                this.ctx.moveTo(start.px, start.py);
+                this.ctx.lineTo(end.px, end.py);
+                this.ctx.stroke();
+                this.ctx.restore();
+            }
+
+            plotPoint(x, y, label = '', color = '#e74c3c') {
+                const { px, py } = this.toPixel(x, y);
+                this.ctx.fillStyle = color;
+                this.ctx.beginPath();
+                this.ctx.arc(px, py, 5, 0, Math.PI * 2);
+                this.ctx.fill();
+                if (label) {
+                    this.ctx.fillStyle = '#333';
+                    this.ctx.fillText(label, px + 8, py - 8);
+                }
+            }
+        }
+
+        /**
+         * APP CONTROLLER
+         */
+        const app = {
+            currentSection: 'theory',
+            engine: null,
+
+            init() {
+                // Load progress
+                const saved = localStorage.getItem('math8_unit33_section');
+                if (saved) this.currentSection = saved;
+
+                // Event Listeners
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.addEventListener('click', (e) => this.navigate(e.target.dataset.section));
+                });
+
+                window.addEventListener('resize', () => { if(this.engine) this.engine.resize(); });
+
+                this.render();
+            },
+
+            navigate(sectionId) {
+                this.currentSection = sectionId;
+                localStorage.setItem('math8_unit33_section', sectionId);
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                document.querySelector(`[data-section="${sectionId}"]`).classList.add('active');
+                this.render();
+            },
+
+            resetProgress() {
+                if(confirm('Είστε σίγουροι ότι θέλετε να μηδενίσετε την πρόοδο;')) {
+                    localStorage.removeItem('math8_unit33_section');
+                    location.reload();
+                }
+            },
+
+            render() {
+                const container = document.getElementById('main-content');
+                container.innerHTML = '';
+                
+                switch(this.currentSection) {
+                    case 'theory': this.renderTheory(container); break;
+                    case 'act1': this.renderAct1(container); break;
+                    case 'act2': this.renderAct2(container); break;
+                    case 'app1': this.renderApp1(container); break;
+                    case 'app2': this.renderApp2(container); break;
+                    case 'app3': this.renderApp3(container); break;
+                    case 'app4': this.renderApp4(container); break;
+                    case 'ex1': this.renderEx1(container); break;
+                    case 'ex2': this.renderEx2(container); break;
+                    case 'ex3': this.renderEx3(container); break;
+                    case 'ex4': this.renderEx4(container); break;
+                    case 'ex8': this.renderEx8(container); break;
+                }
+                window.scrollTo(0,0);
+            },
+
+            // --- TEMPLATE HELPERS ---
+            createSection(title, content) {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `<h2 class="section-title">${title}</h2>${content}`;
+                return card;
+            },
+
+            createTemplate(data) {
+                return `
+                    <div class="template-block"><span class="template-label">Τι είναι:</span> ${data.what}</div>
+                    <div class="template-block"><span class="template-label">Γιατί το χρειαζόμαστε:</span> ${data.why}</div>
+                    <div class="template-block"><span class="template-label">Παράδειγμα Ζωής:</span> ${data.life}</div>
+                    <div class="template-block"><span class="template-label">Μαθηματικό Παράδειγμα:</span> ${data.math}</div>
+                    <div class="template-block" style="border-top: 1px solid #eee; padding-top: 20px;">
+                        <span class="template-label">Δραστηριότητα / Λύση Βήμα-Βήμα:</span>
+                        <div class="interactive-content">${data.interactive}</div>
+                    </div>
+                    <div class="feedback" id="feedback-box"></div>
+                    <div class="steps-box" id="steps-box">${data.steps}</div>
+                    <div style="margin-top: 20px;">
+                        <button class="btn btn-check" onclick="app.checkAnswer()">Έλεγχος</button>
+                        <button class="btn btn-steps" onclick="app.toggleSteps()">Εμφάνιση Λύσης</button>
+                    </div>
+                    <div class="template-block" style="margin-top: 30px; background: #f0f7ff; padding: 15px; border-radius: 8px;">
+                        <span class="template-label">Τι να θυμάμαι:</span> ${data.remember}
+                    </div>
+                    <div class="template-block" style="color: #c0392b;">
+                        <span class="template-label" style="color: #c0392b;">Συνηθισμένα Λάθη:</span> ${data.mistakes}
+                    </div>
+                `;
+            },
+
+            toggleSteps() {
+                const box = document.getElementById('steps-box');
+                box.style.display = box.style.display === 'block' ? 'none' : 'block';
+            },
+
+            checkAnswer() {
+                const fb = document.getElementById('feedback-box');
+                fb.className = 'feedback visible';
+                
+                // This is a generic checker, logic should be customized per section if needed
+                const inputs = document.querySelectorAll('input[data-correct]');
+                let allCorrect = true;
+                inputs.forEach(input => {
+                    if (parseFloat(input.value) !== parseFloat(input.dataset.correct)) {
+                        allCorrect = false;
+                        input.style.borderColor = 'var(--error)';
+                    } else {
+                        input.style.borderColor = 'var(--success)';
+                    }
+                });
+
+                if (allCorrect) {
+                    fb.innerHTML = "🎉 Συγχαρητήρια! Όλες οι απαντήσεις είναι σωστές.";
+                    fb.classList.add('correct');
+                    fb.classList.remove('wrong');
+                } else {
+                    fb.innerHTML = "❌ Κάτι δεν πάει καλά. Έλεγξε ξανά τις τιμές σου.";
+                    fb.classList.add('wrong');
+                    fb.classList.remove('correct');
+                }
+            },
+
+            // --- SPECIFIC SECTIONS ---
+
+            renderTheory(container) {
+                const html = this.createTemplate({
+                    what: "Δύο ποσά <span class='math'>x</span> και <span class='math'>y</span> ονομάζονται <b>ανάλογα</b> όταν ο λόγος τους είναι σταθερός.",
+                    why: "Για να προβλέπουμε πώς αλλάζει το ένα ποσό όταν αλλάζει το άλλο με τον ίδιο ρυθμό (π.χ. τιμή και ποσότητα).",
+                    life: "Αν 1 κιλό μήλα κοστίζει 2€, τότε 2 κιλά κοστίζουν 4€, 3 κιλά 6€ κ.ο.κ. Ο λόγος Τιμή/Κιλά = 2 (σταθερός).",
+                    math: "Η σχέση τους εκφράζεται από τη συνάρτηση: <b class='math'>y = αx</b>, όπου <span class='math'>α = y/x</span> (σταθερά αναλογίας).",
+                    interactive: `
+                        <p>Δοκίμασε να αλλάξεις την τιμή του <b>α</b> και δες πώς αλλάζει η ευθεία:</p>
+                        <div class="slider-container">
+                            <label>α = <span id="a-val">1</span></label>
+                            <input type="range" id="a-slider" min="-5" max="5" step="0.1" value="1">
+                        </div>
+                        <div id="canvas-container"><canvas id="theory-canvas"></canvas></div>
+                        <div class="ratio-box" id="theory-ratio">y = 1.0x</div>
+                    `,
+                    steps: "1. Παρατήρησε ότι η γραφική παράσταση είναι πάντα μια <b>ευθεία</b>.<br>2. Η ευθεία περνάει <b>πάντα από την αρχή των αξόνων Ο(0,0)</b>.<br>3. Αν α > 0 η ευθεία ανεβαίνει, αν α < 0 η ευθεία κατεβαίνει.",
+                    remember: "Ο λόγος <span class='math'>y/x = α</span> είναι πάντα σταθερός για όλα τα ζεύγη (εκτός x=0).",
+                    mistakes: "Προσοχή: Η συνάρτηση <span class='math'>y = αx + β</span> (με β≠0) ΔΕΝ είναι συνάρτηση ανάλογων ποσών γιατί δεν περνάει από το (0,0)."
+                });
+                container.appendChild(this.createSection(" Θεωρία: Η συνάρτηση y = αx", html));
+
+                this.engine = new GraphEngine('theory-canvas');
+                const slider = document.getElementById('a-slider');
+                const aVal = document.getElementById('a-val');
+                const ratioBox = document.getElementById('theory-ratio');
+
+                const update = () => {
+                    const a = parseFloat(slider.value);
+                    aVal.innerText = a.toFixed(1);
+                    ratioBox.innerText = `y = ${a.toFixed(1)}x`;
+                    this.engine.draw();
+                    this.engine.plotLine(a);
+                };
+                slider.oninput = update;
+                update();
+            },
+
+            renderAct1(container) {
+                const html = this.createTemplate({
+                    what: "Μελέτη της σχέσης μεταξύ της πλευράς ενός τετραγώνου και της περιμέτρου του.",
+                    why: "Για να δούμε στην πράξη πώς προκύπτει ο σταθερός λόγος σε γεωμετρικά σχήματα.",
+                    life: "Φαντάσου ότι φτιάχνεις ένα κάδρο. Αν διπλασιάσεις την πλευρά, θα χρειαστείς διπλάσιο ξύλο για την περίμετρο.",
+                    math: "Περίμετρος <span class='math'>y = x + x + x + x = 4x</span>. Ο λόγος <span class='math'>y/x = 4</span>.",
+                    interactive: `
+                        <p>Συμπλήρωσε τον πίνακα (σελ. 67):</p>
+                        <table>
+                            <tr><th>Πλευρά x (cm)</th><td>0,5</td><td>1</td><td>1,5</td><td>2</td></tr>
+                            <tr><th>Περίμετρος y</th>
+                                <td><input type="number" data-correct="2"></td>
+                                <td><input type="number" data-correct="4"></td>
+                                <td><input type="number" data-correct="6"></td>
+                                <td><input type="number" data-correct="8"></td>
+                            </tr>
+                            <tr><th>Λόγος y/x</th>
+                                <td><input type="number" data-correct="4"></td>
+                                <td><input type="number" data-correct="4"></td>
+                                <td><input type="number" data-correct="4"></td>
+                                <td><input type="number" data-correct="4"></td>
+                            </tr>
+                        </table>
+                        <div id="canvas-container"><canvas id="act1-canvas"></canvas></div>
+                    `,
+                    steps: "1. Υπολογίζουμε y = 4 * x.<br>2. Διαιρούμε y / x.<br>3. Παρατηρούμε ότι το y/x είναι πάντα 4.<br>4. Σχεδιάζουμε τα σημεία (0.5, 2), (1, 4) κτλ.",
+                    remember: "Η περίμετρος και η πλευρά τετραγώνου είναι ποσά <b>ανάλογα</b>.",
+                    mistakes: "Μην μπερδεύεις την περίμετρο (4x) με το εμβαδόν (x²). Το εμβαδόν ΔΕΝ είναι ανάλογο της πλευράς!"
+                });
+                container.appendChild(this.createSection("1. Δραστηριότητα (σελ. 67)", html));
+                this.engine = new GraphEngine('act1-canvas', {xMax:4, yMax:10});
+                this.engine.draw();
+                this.engine.plotLine(4, '#27ae60');
+                this.engine.plotPoint(1, 4, '(1,4)');
+            },
+
+            renderAct2(container) {
+                const html = this.createTemplate({
+                    what: "Μελέτη της συνάρτησης <span class='math'>y = 0,5x</span> (ή <span class='math'>y = 1/2 x</span>).",
+                    why: "Για να δούμε πώς συμπεριφέρεται η συνάρτηση με αρνητικές τιμές του x.",
+                    life: "Αν κινείσαι με ταχύτητα 0,5 m/s, η απόσταση y που διανύεις σε χρόνο x.",
+                    math: "Σταθερά αναλογίας <span class='math'>α = 0,5</span>. Η γραφική παράσταση είναι ευθεία.",
+                    interactive: `
+                        <p>Συμπλήρωσε τις τιμές του y (σελ. 68):</p>
+                        <table>
+                            <tr><th>x</th><td>-4</td><td>-2</td><td>0</td><td>2</td><td>4</td></tr>
+                            <tr><th>y = 0,5x</th>
+                                <td><input type="number" data-correct="-2"></td>
+                                <td><input type="number" data-correct="-1"></td>
+                                <td><input type="number" data-correct="0"></td>
+                                <td><input type="number" data-correct="1"></td>
+                                <td><input type="number" data-correct="2"></td>
+                            </tr>
+                        </table>
+                        <div id="canvas-container"><canvas id="act2-canvas"></canvas></div>
+                    `,
+                    steps: "1. Πολλαπλασιάζουμε κάθε x με 0,5.<br>2. Σημειώνουμε τα σημεία στο επίπεδο.<br>3. Ενώνουμε τα σημεία και βλέπουμε την ευθεία που περνά από το O(0,0).",
+                    remember: "Όλα τα σημεία της συνάρτησης <span class='math'>y = αx</span> βρίσκονται πάνω σε μια ευθεία.",
+                    mistakes: "Προσοχή στα πρόσημα! 0,5 * (-4) = -2."
+                });
+                container.appendChild(this.createSection("2. Δραστηριότητα (σελ. 68)", html));
+                this.engine = new GraphEngine('act2-canvas');
+                this.engine.draw();
+                this.engine.plotLine(0.5);
+                this.engine.plotPoint(2, 1, '(2,1)');
+                this.engine.plotPoint(-2, -1, '(-2,-1)');
+            },
+
+            renderApp1(container) {
+                const html = this.createTemplate({
+                    what: "Σχεδίαση της <span class='math'>y = -0,6x</span>.",
+                    why: "Να μάθουμε πώς σχεδιάζουμε γρήγορα μια ευθεία y=αx.",
+                    life: "Μείωση ύψους νερού σε μια δεξαμενή που αδειάζει με σταθερό ρυθμό.",
+                    math: "Χρειαζόμαστε μόνο 2 σημεία: Το Ο(0,0) και ένα ακόμα.",
+                    interactive: `
+                        <p>Αν x = 5, πόσο είναι το y;</p>
+                        <div class="ratio-box">y = -0,6 &times; 5 = <input type="number" data-correct="-3"></div>
+                        <div id="canvas-container"><canvas id="app1-canvas"></canvas></div>
+                    `,
+                    steps: "1. Η ευθεία περνά από το (0,0).<br>2. Βρίσκουμε ένα άλλο σημείο: Αν x=5, τότε y = -0,6*5 = -3. Άρα το σημείο Α(5, -3).",
+                    remember: "Για να σχεδιάσω την <span class='math'>y = αx</span>, αρκεί να βρω ένα σημείο (x,y) διαφορετικό από το (0,0).",
+                    mistakes: "Όταν το <span class='math'>α</span> είναι αρνητικό, η ευθεία 'πέφτει' (βρίσκεται στο 2ο και 4ο τεταρτημόριο)."
+                });
+                container.appendChild(this.createSection("Εφαρμογή 1: y = -0,6x", html));
+                this.engine = new GraphEngine('app1-canvas');
+                this.engine.draw();
+                this.engine.plotLine(-0.6, '#e74c3c');
+                this.engine.plotPoint(0,0, 'O');
+                this.engine.plotPoint(5,-3, 'A(5,-3)');
+            },
+
+            renderApp2(container) {
+                const html = this.createTemplate({
+                    what: "Οι συναρτήσεις <span class='math'>y = x</span> και <span class='math'>y = -x</span>.",
+                    why: "Είναι οι 'διχοτόμοι' των γωνιών των αξόνων.",
+                    life: "Στην <span class='math'>y=x</span>, ό,τι δίνεις παίρνεις (x=y).",
+                    math: "Στην <span class='math'>y=x</span> έχουμε α=1. Στην <span class='math'>y=-x</span> έχουμε α=-1.",
+                    interactive: `
+                        <p>Δες πώς χωρίζουν τα τεταρτημόρια ακριβώς στη μέση (45°):</p>
+                        <div id="canvas-container"><canvas id="app2-canvas"></canvas></div>
+                        <label><input type="checkbox" checked onchange="app.app2_toggle(0, this.checked)"> y = x (Μπλε)</label><br>
+                        <label><input type="checkbox" checked onchange="app.app2_toggle(1, this.checked)"> y = -x (Κόκκινο)</label>
+                    `,
+                    steps: "1. Στην y=x, τα σημεία είναι (1,1), (2,2), (-3,-3).<br>2. Στην y=-x, τα σημεία είναι (1,-1), (-2,2).",
+                    remember: "Η <span class='math'>y = x</span> διχοτομεί το 1ο και 3ο τεταρτημόριο.",
+                    mistakes: "Μην μπερδεύεις ποια είναι ποια. Η y=x ανεβαίνει δεξιά."
+                });
+                container.appendChild(this.createSection("Εφαρμογή 2: Διχοτόμοι", html));
+                this.engine = new GraphEngine('app2-canvas');
+                this.app2_state = [true, true];
+                this.app2_update();
+            },
+            app2_toggle(idx, val) { this.app2_state[idx] = val; this.app2_update(); },
+            app2_update() {
+                this.engine.draw();
+                if(this.app2_state[0]) this.engine.plotLine(1, '#3498db');
+                if(this.app2_state[1]) this.engine.plotLine(-1, '#e74c3c');
+            },
+
+            renderApp3(container) {
+                const html = this.createTemplate({
+                    what: "Εύρεση της εξίσωσης <span class='math'>y = αx</span> από ένα γνωστό σημείο.",
+                    why: "Για να βρούμε τον κανόνα της συνάρτησης αν ξέρουμε μόνο μία μέτρηση.",
+                    life: "Αν ξέρεις ότι 3 λίτρα βενζίνης κάνουν 5,4€, μπορείς να βρεις την τιμή ανά λίτρο (α).",
+                    math: "Αν το σημείο Α(x₀, y₀) ανήκει στην ευθεία, τότε <span class='math'>α = y₀ / x₀</span>.",
+                    interactive: `
+                        <p>Η ευθεία περνά από το <b>Α(-2, 1)</b>. Βρες το <b>α</b>:</p>
+                        <div class="ratio-box">α = y / x = 1 / (-2) = <input type="number" step="0.1" data-correct="-0.5"></div>
+                        <div id="canvas-container"><canvas id="app3-canvas"></canvas></div>
+                    `,
+                    steps: "1. Παίρνουμε τις συντεταγμένες x=-2 και y=1.<br>2. Διαιρούμε α = 1 / (-2) = -0,5.<br>3. Η εξίσωση είναι y = -0,5x.",
+                    remember: "Μόλις βρούμε το <span class='math'>α</span>, έχουμε όλη τη συνάρτηση!",
+                    mistakes: "Πολλές φορές οι μαθητές διαιρούν x/y αντί για y/x. Πάντα <span class='math'>α = y/x</span>!"
+                });
+                container.appendChild(this.createSection("Εφαρμογή 3: Εύρεση του α", html));
+                this.engine = new GraphEngine('app3-canvas');
+                this.engine.draw();
+                this.engine.plotPoint(-2, 1, 'A(-2,1)');
+                this.engine.plotLine(-0.5, '#f1c40f');
+            },
+
+            renderApp4(container) {
+                const html = this.createTemplate({
+                    what: "Ποσοστά και Ανάλογα Ποσά (Έκπτωση 20%).",
+                    why: "Τα ποσοστά είναι η πιο συνηθισμένη εφαρμογή των ανάλογων ποσών.",
+                    life: "Στις εκπτώσεις, όσο ακριβότερο είναι ένα προϊόν, τόσο μεγαλύτερη είναι η μείωση.",
+                    math: "Έκπτωση y = 20% του x = 0,2x. Τελική τιμή ω = x - 0,2x = 0,8x.",
+                    interactive: `
+                        <p>Για αρχική τιμή x = 100€:</p>
+                        <ul>
+                            <li>Έκπτωση y = 0,2 &times; 100 = <input type="number" data-correct="20"> €</li>
+                            <li>Τελική τιμή ω = 0,8 &times; 100 = <input type="number" data-correct="80"> €</li>
+                        </ul>
+                        <div id="canvas-container"><canvas id="app4-canvas"></canvas></div>
+                    `,
+                    steps: "1. Η έκπτωση y είναι ανάλογη της τιμής x (α=0,2).<br>2. Η τελική τιμή ω είναι επίσης ανάλογη της τιμής x (α=0,8).<br>3. Και οι δύο γραφικές είναι ευθείες που περνούν από το (0,0).",
+                    remember: "Κάθε σταθερό ποσοστό (%) εκφράζει μια σχέση αναλογίας.",
+                    mistakes: "Προσοχή: Η 'έκπτωση 5€' ΔΕΝ είναι ανάλογο ποσό, ενώ η 'έκπτωση 5%' είναι!"
+                });
+                container.appendChild(this.createSection("Εφαρμογή 4: Έκπτωση 20%", html));
+                this.engine = new GraphEngine('app4-canvas', {xMax: 10, yMax: 10});
+                this.engine.draw();
+                this.engine.plotLine(0.2, '#e67e22'); // Έκπτωση
+                this.engine.plotLine(0.8, '#27ae60'); // Τελική τιμή
+            },
+
+            renderEx1(container) {
+                const html = this.createTemplate({
+                    what: "Άσκηση 1: Συμπλήρωση πίνακα και εύρεση τύπου.",
+                    why: "Εξάσκηση στον εντοπισμό της σταθεράς α.",
+                    life: "Σαν να αγοράζεις εισιτήρια: 1 εισιτήριο 6€, 2 εισιτήρια 12€...",
+                    math: "Αν x=1 και y=6, τότε α = 6/1 = 6. Άρα y = 6x.",
+                    interactive: `
+                        <table>
+                            <tr><th>x</th><td>1</td><td>2</td><td>3,5</td><td>5</td></tr>
+                            <tr><th>y</th>
+                                <td>6</td>
+                                <td><input type="number" data-correct="12"></td>
+                                <td><input type="number" data-correct="21"></td>
+                                <td><input type="number" data-correct="30"></td>
+                            </tr>
+                        </table>
+                        <p>Ποιος είναι ο τύπος της συνάρτησης;</p>
+                        <select id="ex1-select">
+                            <option>Επίλεξε...</option>
+                            <option value="y=x+5">y = x + 5</option>
+                            <option value="y=6x">y = 6x</option>
+                            <option value="y=x/6">y = x / 6</option>
+                        </select>
+                    `,
+                    steps: "1. Βρίσκουμε το α από την πρώτη στήλη: α = 6/1 = 6.<br>2. Ελέγχουμε αν ισχύει και στα άλλα: 30/5 = 6; Ναι!<br>3. Άρα y = 6x.",
+                    remember: "Αρκεί ένα πλήρες ζεύγος (x,y) για να βρούμε το α.",
+                    mistakes: "Μην προσθέτεις! Αν πεις 1+5=6, τότε στο x=2 θα έπρεπε y=7, αλλά ο πίνακας δείχνει ανάλογα ποσά."
+                });
+                container.appendChild(this.createSection("Άσκηση 1 (σελ. 71)", html));
+                // Custom check for select
+                const btn = container.querySelector('.btn-check');
+                const originalCheck = this.checkAnswer;
+                btn.onclick = () => {
+                    originalCheck();
+                    const sel = document.getElementById('ex1-select');
+                    const fb = document.getElementById('feedback-box');
+                    if(sel.value !== 'y=6x') {
+                        fb.innerHTML += "<br>❌ Ο τύπος της συνάρτησης είναι λάθος.";
+                        fb.className = 'feedback visible wrong';
+                    }
+                };
+            },
+
+            renderEx2(container) {
+                const html = this.createTemplate({
+                    what: "Σύγκριση κλίσεων των y=2x, y=3x, y=5x.",
+                    why: "Να καταλάβουμε τι σημαίνει το α για την 'ανηφόρα' της ευθείας.",
+                    life: "Σαν να συγκρίνεις τρεις διαφορετικούς δρομείς: ο ένας τρέχει με 2m/s, ο άλλος με 3m/s και ο τρίτος με 5m/s.",
+                    math: "Όσο μεγαλύτερο το α, τόσο μεγαλύτερη η κλίση (πιο 'όρθια' ευθεία).",
+                    interactive: `
+                        <div id="canvas-container"><canvas id="ex2-canvas"></canvas></div>
+                        <p>Ποια ευθεία είναι η πιο απότομη;</p>
+                        <button class="btn" onclick="alert('Σωστά! Η y=5x έχει τη μεγαλύτερη κλίση.')">y = 5x</button>
+                        <button class="btn" onclick="alert('Λάθος. Η y=2x είναι η πιο οριζόντια από τις τρεις.')">y = 2x</button>
+                    `,
+                    steps: "1. Σχεδιάζουμε και τις τρεις ευθείες στο ίδιο σύστημα.<br>2. Παρατηρούμε ότι για x=1, η μία φτάνει στο 2, η άλλη στο 3 και η τρίτη στο 5.",
+                    remember: "Το α ονομάζεται και <b>συντελεστής διεύθυνσης</b> ή κλίση.",
+                    mistakes: "Μην νομίζεις ότι το α επηρεάζει το από πού περνάει η ευθεία (όλες περνούν από το 0,0)."
+                });
+                container.appendChild(this.createSection("Άσκηση 2 (σελ. 71)", html));
+                this.engine = new GraphEngine('ex2-canvas', {xMax: 3, yMax: 6});
+                this.engine.draw();
+                this.engine.plotLine(2, '#3498db');
+                this.engine.plotLine(3, '#e67e22');
+                this.engine.plotLine(5, '#27ae60');
+            },
+
+            renderEx3(container) {
+                const html = this.createTemplate({
+                    what: "Συμμετρία των y = (1/2)x και y = -(1/2)x.",
+                    why: "Να δούμε τη σχέση μεταξύ αντίθετων κλίσεων.",
+                    life: "Μια ανηφόρα και μια κατηφόρα με την ίδια ακριβώς κλίση.",
+                    math: "Οι ευθείες y=αx και y=-αx είναι συμμετρικές ως προς τον άξονα x'x.",
+                    interactive: `
+                        <div id="canvas-container"><canvas id="ex3-canvas"></canvas></div>
+                    `,
+                    steps: "1. Σχεδιάζουμε την y=0,5x (ανεβαίνει).<br>2. Σχεδιάζουμε την y=-0,5x (κατεβαίνει).<br>3. Παρατηρούμε ότι ο άξονας x λειτουργεί σαν 'καθρέφτης'.",
+                    remember: "Το πρόσημο του α καθορίζει τη διεύθυνση, ενώ η απόλυτη τιμή την κλίση.",
+                    mistakes: "Προσοχή στη σχεδίαση των αρνητικών τιμών."
+                });
+                container.appendChild(this.createSection("Άσκηση 3 (σελ. 71)", html));
+                this.engine = new GraphEngine('ex3-canvas');
+                this.engine.draw();
+                this.engine.plotLine(0.5, '#3498db');
+                this.engine.plotLine(-0.5, '#e74c3c');
+            },
+
+            renderEx4(container) {
+                const html = this.createTemplate({
+                    what: "Κίνηση με σταθερή ταχύτητα υ=5 m/s.",
+                    why: "Σύνδεση των Μαθηματικών με τη Φυσική.",
+                    life: "Ένα αυτοκινητάκι που κινείται σταθερά χωρίς να επιταχύνει ή να επιβραδύνει.",
+                    math: "Διάστημα s = υ &times; t. Άρα s = 5t. Εδώ το t είναι το x και το s είναι το y.",
+                    interactive: `
+                        <p>Πόσο διάστημα s θα διανύσει σε t = 4 δευτερόλεπτα;</p>
+                        <div class="ratio-box">s = 5 &times; 4 = <input type="number" data-correct="20"> μέτρα</div>
+                        <div id="canvas-container"><canvas id="ex4-canvas"></canvas></div>
+                    `,
+                    steps: "1. Ο τύπος είναι y = 5x.<br>2. Για x=0, y=0. Για x=1, y=5.<br>3. Σχεδιάζουμε την ευθεία στο 1ο τεταρτημόριο (ο χρόνος δεν είναι αρνητικός).",
+                    remember: "Η ταχύτητα στη φυσική είναι η κλίση (α) της ευθείας διαστήματος-χρόνου.",
+                    mistakes: "Σε προβλήματα φυσικής, συνήθως χρησιμοποιούμε μόνο θετικούς ημιάξονες."
+                });
+                container.appendChild(this.createSection("Άσκηση 4 (σελ. 71)", html));
+                this.engine = new GraphEngine('ex4-canvas', {xMin: 0, xMax: 5, yMin: 0, yMax: 25});
+                this.engine.draw();
+                this.engine.plotLine(5, '#9b59b6');
+            },
+
+            renderEx8(container) {
+                const html = this.createTemplate({
+                    what: "Αύξηση τιμών κατά 20%.",
+                    why: "Υπολογισμός νέας τιμής μετά από ανατίμηση.",
+                    life: "Αν όλα τα προϊόντα σε ένα μαγαζί ακριβύνουν κατά 20%.",
+                    math: "Νέα τιμή y = x + 20%x = x + 0,2x = 1,2x.",
+                    interactive: `
+                        <p>α) Ποιος είναι ο τύπος της νέας τιμής y;</p>
+                        <div class="ratio-box">y = <input type="text" style="width:120px" placeholder="π.χ. 1.2x" id="ex8-input"></div>
+                        <p>β) Αν ένα προϊόν έκανε 7€, πόσο κάνει τώρα;</p>
+                        <div class="ratio-box">y = 1,2 &times; 7 = <input type="number" step="0.1" data-correct="8.4"> €</div>
+                    `,
+                    steps: "1. Η αύξηση είναι 0,2x.<br>2. Προσθέτουμε στην αρχική τιμή: x + 0,2x = 1,2x.<br>3. Αν y=8,4, τότε η αρχική τιμή x είναι 8,4 / 1,2 = 7.",
+                    remember: "Αύξηση 20% σημαίνει πολλαπλασιασμός με 1,2. Μείωση 20% σημαίνει πολλαπλασιασμός με 0,8.",
+                    mistakes: "Μην ξεχνάς να προσθέσεις το 1x (την αρχική τιμή) στο 0,2x (την αύξηση)."
+                });
+                container.appendChild(this.createSection("Άσκηση 8 (σελ. 71)", html));
+                
+                const btn = container.querySelector('.btn-check');
+                btn.onclick = () => {
+                    this.checkAnswer();
+                    const inp = document.getElementById('ex8-input').value.replace(',', '.').trim();
+                    const fb = document.getElementById('feedback-box');
+                    if(inp !== '1.2x' && inp !== '1,2x') {
+                        fb.innerHTML += "<br>❌ Ο τύπος πρέπει να είναι 1.2x.";
+                        fb.className = 'feedback visible wrong';
+                    }
+                };
+            }
+        };
+
+        // Initialize App
+        window.onload = () => app.init();
+    </script>
+</body>
+</html>
